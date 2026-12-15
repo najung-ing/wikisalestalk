@@ -572,6 +572,12 @@ main{border-left:1px solid var(--hair);min-height:100vh}
 @keyframes gustB{0%{stroke-dashoffset:7;opacity:1;animation-timing-function:cubic-bezier(.2,.55,.4,1)}43%{stroke-dashoffset:-111;opacity:.3}43.1%,100%{stroke-dashoffset:-111;opacity:0}}
 @media print{.gust .ga,.gust .gb{display:none}.gust .gt{stroke-opacity:.5;stroke-width:1.2}}
 @media print{.say::before{font-size:9pt}.hits{display:none}}
+
+/* zoom 축소 시 vh 보정: zoom은 px 레이아웃만 줄이고 100vh는 줄이지 않아서,
+   사이드바(.toc) 높이가 화면의 zoom 비율만큼만 차지하며 메뉴가 잘려요.
+   zoom 값으로 나눠 실제 화면 높이를 채우게 해요. */
+html[data-zoom] main{min-height:calc(100vh / var(--zoom,1))}
+html[data-zoom] .toc{max-height:calc(100vh / var(--zoom,1) - 53px)}
 </style>
 <script>
 /* 축소 보기: 주소에 ?zoom=0.65 처럼 붙이면 페이지 전체를 그 비율로 줄여요. 값이 없으면 원래 크기. */
@@ -580,6 +586,7 @@ main{border-left:1px solid var(--hair);min-height:100vh}
   if (!(z >= 0.3 && z <= 2) || z === 1) return;
   var root = document.documentElement;
   root.style.zoom = z;
+  root.style.setProperty("--zoom", z);
   root.setAttribute("data-zoom", z);
   /* 화면 폭 기준(max-width 900px·560px)도 같은 비율로 맞춰서, 작은 칸에서도 '칸 폭 ÷ 배율' 폭으로 판단하게 해요 */
   function scaleMedia() {
